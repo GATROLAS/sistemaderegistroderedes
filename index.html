@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro de Redes de Jóvenes - La Paz, Bolivia</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --color-primary: #1a3c5e;
+            --color-primary-light: #1e5a8a;
+            --color-secondary: #0d7c6b;
+            --color-accent: #e8943a;
+            --color-accent-light: #f5b971;
+            --color-bg: #f0f4f8;
+            --color-white: #ffffff;
+            --color-text: #2d3748;
+            --color-text-light: #5a6c7d;
+            --color-border: #dce3ea;
+            --color-success: #2ecc71;
+            --color-warning: #f39c12;
+            --color-danger: #e74c3c;
+            --color-info: #3498db;
+            --color-card: #ffffff;
+            --color-sidebar: #1a3c5e;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --transition: 0.2s ease;
+            --font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            --max-width: 1400px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-family);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        .app-header {
+            background: var(--color-primary); color: white; padding: 0 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+            gap: 0.75rem; min-height: 60px; box-shadow: var(--shadow-md);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .app-header .logo-area { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.15rem; }
+        .app-header .logo-area .logo-icon { width: 40px; height: 40px; background: var(--color-accent); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .app-header .badge { background: var(--color-accent); color: #1a1a1a; padding: 0.3rem 0.7rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .admin-badge { background: #2ecc71; color: white; padding: 0.2rem 0.7rem; border-radius: 12px; font-size: 0.7rem; font-weight: 600; margin-left: 0.5rem; }
+        .hamburger { display: none; background: none; border: none; color: white; font-size: 1.8rem; cursor: pointer; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); }
+        .nav-bar {
+            background: var(--color-white); border-bottom: 2px solid var(--color-border);
+            padding: 0 1.5rem; display: flex; gap: 0.25rem; flex-wrap: wrap;
+            box-shadow: var(--shadow-sm); position: sticky; top: 60px; z-index: 99; overflow-x: auto;
+        }
+        .nav-bar button {
+            background: none; border: none; padding: 0.85rem 1.2rem; cursor: pointer;
+            font-weight: 600; font-size: 0.9rem; color: var(--color-text-light);
+            border-bottom: 3px solid transparent; transition: var(--transition); white-space: nowrap;
+            font-family: var(--font-family); border-radius: 4px 4px 0 0;
+        }
+        .nav-bar button:hover { color: var(--color-primary-light); background: #f8fafc; }
+        .nav-bar button.active { color: var(--color-primary); border-bottom-color: var(--color-accent); background: #fefcf8; }
+        .nav-bar .nav-icon { margin-right: 0.35rem; font-size: 1rem; }
+        .main-content { flex: 1; padding: 1.5rem; max-width: var(--max-width); margin: 0 auto; width: 100%; }
+        .section-panel { display: none; }
+        .section-panel.active { display: block; animation: fadeSlideIn 0.35s ease; }
+        @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: var(--color-card); border-radius: var(--radius-md); padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); margin-bottom: 1.25rem; }
+        .card-header { font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; color: var(--color-primary); display: flex; align-items: center; gap: 0.5rem; border-bottom: 2px solid #f0f4f8; padding-bottom: 0.7rem; }
+        .card-header .section-number { background: var(--color-primary); color: white; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { font-weight: 600; font-size: 0.85rem; color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.02em; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.65rem 0.85rem; border: 2px solid var(--color-border); border-radius: var(--radius-sm);
+            font-size: 0.95rem; font-family: var(--font-family); transition: var(--transition); background: #fafbfc; width: 100%; resize: vertical;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--color-primary-light); box-shadow: 0 0 0 3px rgba(30,90,138,0.1); background: white; }
+        .form-group textarea { min-height: 80px; }
+        .checklist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem; }
+        .checklist-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.7rem; background: #f9fafb; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); border: 1.5px solid transparent; user-select: none; font-size: 0.9rem; }
+        .checklist-item:hover { background: #eef5fb; border-color: #c8daea; }
+        .checklist-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--color-primary); cursor: pointer; }
+        .checklist-item.checked { background: #e6f0f9; border-color: var(--color-primary-light); font-weight: 500; }
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1.2rem; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; font-size: 0.9rem; font-family: var(--font-family); transition: var(--transition); white-space: nowrap; }
+        .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-primary:hover { background: var(--color-primary-light); }
+        .btn-secondary { background: var(--color-secondary); color: white; }
+        .btn-accent { background: var(--color-accent); color: #1a1a1a; }
+        .btn-outline { background: transparent; border: 2px solid var(--color-primary); color: var(--color-primary); }
+        .btn-outline:hover { background: var(--color-primary); color: white; }
+        .btn-danger { background: var(--color-danger); color: white; }
+        .btn-sm { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+        .btn-xs { padding: 0.25rem 0.5rem; font-size: 0.7rem; }
+        .btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .table-wrapper { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: white; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 900px; }
+        table thead th { background: var(--color-primary); color: white; padding: 0.7rem 0.6rem; text-align: left; font-weight: 600; font-size: 0.78rem; position: sticky; top: 0; white-space: nowrap; }
+        table tbody td { padding: 0.6rem; border-bottom: 1px solid var(--color-border); }
+        table tbody tr:hover { background: #f5f9fd; }
+        .badge-status { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-activa { background: #d4edda; color: #155724; }
+        .badge-parcial { background: #fff3cd; color: #856404; }
+        .badge-inactiva { background: #f8d7da; color: #721c24; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: white; border-radius: var(--radius-md); padding: 1.2rem; text-align: center; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); }
+        .stat-card .stat-value { font-size: 2.5rem; font-weight: 800; color: var(--color-primary); }
+        .stat-card .stat-label { font-size: 0.8rem; color: var(--color-text-light); font-weight: 600; text-transform: uppercase; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.25rem; }
+        .chart-container { background: white; border-radius: var(--radius-md); padding: 1.2rem; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); }
+        .chart-container h4 { font-size: 0.9rem; color: var(--color-text-light); margin-bottom: 0.8rem; font-weight: 600; text-align: center; }
+        .chart-container canvas { max-height: 320px; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-dialog { background: white; border-radius: var(--radius-lg); padding: 1.8rem; width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); position: relative; }
+        .modal-dialog h3 { margin-bottom: 1rem; color: var(--color-primary); }
+        .modal-close { position: absolute; top: 0.8rem; right: 1rem; background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #888; }
+        .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1.2rem; flex-wrap: wrap; }
+        .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 300; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
+        .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); color: white; font-weight: 600; font-size: 0.9rem; box-shadow: var(--shadow-lg); animation: slideInRight 0.3s ease, fadeOutRight 0.3s ease 2.5s forwards; pointer-events: auto; max-width: 420px; }
+        .toast.success { background: var(--color-success); }
+        .toast.error { background: var(--color-danger); }
+        @keyframes slideInRight { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOutRight { from { opacity: 1; } to { opacity: 0; transform: translateX(60px); } }
+        .filters-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; padding: 0.8rem 1rem; background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); }
+        .filters-bar select, .filters-bar input { padding: 0.5rem 0.7rem; border: 2px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.85rem; background: #fafbfc; }
+        .conditional-section { display: none; margin-top: 0.6rem; padding: 0.8rem; background: #fdfcf9; border-left: 3px solid var(--color-accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+        .conditional-section.visible { display: block; }
+        .tag { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 10px; font-size: 0.7rem; font-weight: 600; background: #e8f0fe; color: #1a3c5e; margin: 0.15rem; }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: #aab5c0; }
+        .empty-state .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+        .login-container { max-width: 400px; margin: 4rem auto; }
+        @media (max-width: 768px) {
+            .hamburger { display: block; }
+            .nav-bar { display: none; flex-direction: column; position: sticky; top: 60px; padding: 0.5rem; }
+            .nav-bar.open { display: flex; }
+            .nav-bar button { border-bottom: none; border-left: 3px solid transparent; border-radius: 0; }
+            .nav-bar button.active { border-left-color: var(--color-accent); border-bottom: none; }
+            .main-content { padding: 0.8rem; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+            .stat-card .stat-value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-area"><div class="logo-icon">🌐</div><span>Sistema de Redes de Jóvenes</span><span class="badge">La Paz · Bolivia</span><span class="admin-badge" id="adminBadge" style="display:none;">🔒 Admin</span></div>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menú">☰</button>
+    </header>
+    <nav class="nav-bar" id="navBar">
+        <button data-panel="panel-dashboard" class="admin-only"><span class="nav-icon">📊</span> Dashboard</button>
+        <button data-panel="panel-form" id="navFormBtn"><span class="nav-icon">📝</span> <span id="navFormLabel">REGISTRO DE DATOS DE LAS REDES DE JÓVENES</span></button>
+        <button data-panel="panel-table" class="admin-only"><span class="nav-icon">📋</span> Tabla de Redes</button>
+        <button data-panel="panel-config" class="admin-only"><span class="nav-icon">⚙️</span> Configuración</button>
+    </nav>
+    <main class="main-content">
+        <!-- Dashboard (solo admin) -->
+        <section class="section-panel" id="panel-dashboard">
+            <h2 style="margin-bottom:1rem;color:var(--color-primary);">📊 Panel de Visualización y Análisis</h2>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="charts-grid" id="chartsGrid"></div>
+            <div id="dashboardEmpty" class="empty-state" style="display:none;"><div class="empty-icon">📭</div><p>No hay registros aún.</p></div>
+        </section>
+        <!-- Formulario (público y admin) -->
+        <section class="section-panel active" id="panel-form">
+            <h2 style="margin-bottom:1rem;color:var(--color-primary);" id="formTitle">📝 REGISTRO DE DATOS DE LAS REDES DE JÓVENES</h2>
+            <form id="mainForm" autocomplete="off">
+                <input type="hidden" id="formEditId" value="">
+                <div class="card">
+                    <div class="card-header"><span class="section-number">1</span> Información General</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="nombreRed">Nombre de la Red de Jóvenes *</label><input type="text" id="nombreRed" required></div>
+                        <div class="form-group"><label for="municipio">Municipio *</label><select id="municipio" required></select></div>
+                        <div class="form-group"><label for="fechaRegistro">Fecha del Registro *</label><input type="date" id="fechaRegistro" required></div>
+                        <div class="form-group full-width"><label for="comunidades">Comunidad o comunidades que conforman la red *</label><input type="text" id="comunidades" required></div>
+                        <div class="form-group"><label for="totalMiembros">Cantidad total de miembros *</label><input type="number" id="totalMiembros" min="1" required></div>
+                        <div class="form-group"><label for="miembrosActivos">Cantidad de miembros activos *</label><input type="number" id="miembrosActivos" min="0" required></div>
+                        <div class="form-group"><label for="anioCreacion">Año de creación de la red *</label><input type="number" id="anioCreacion" min="1980" max="2030" required></div>
+                        <div class="form-group"><label for="estadoFuncionamiento">Estado de funcionamiento *</label><select id="estadoFuncionamiento" required><option value="">Seleccionar...</option><option value="Activa">Activa</option><option value="Parcialmente activa">Parcialmente activa</option><option value="Inactiva">Inactiva</option></select></div>
+                        <div class="form-group"><label for="nivelOrganizacion">Nivel de organización *</label><select id="nivelOrganizacion" required><option value="">Seleccionar...</option><option value="Alto">Alto</option><option value="Medio">Medio</option><option value="Bajo">Bajo</option></select></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="section-number">2</span> Datos del Coordinador/a de la Red</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Nombre completo *</label><input type="text" id="coordNombre" required></div>
+                        <div class="form-group"><label>Género *</label><select id="coordGenero" required><option value="">Seleccionar...</option><option value="Mujer">Mujer</option><option value="Hombre">Hombre</option><option value="Otro">Otro</option></select></div>
+                        <div class="form-group"><label>Edad *</label><input type="number" id="coordEdad" min="10" max="99" required></div>
+                        <div class="form-group"><label>Número de contacto</label><input type="text" id="coordContacto"></div>
+                        <div class="form-group"><label>Comunidad</label><input type="text" id="coordComunidad"></div>
+                        <div class="form-group"><label>Rol dentro de la red</label><input type="text" id="coordRol" placeholder="Ej: Liderazgo general"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="section-number">3</span> Fortalecimiento Organizativo</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="recibePresupuesto">¿La red recibe algún presupuesto municipal destinado a juventud? *</label><select id="recibePresupuesto" required><option value="">Seleccionar...</option><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                    </div>
+                    <div class="conditional-section" id="condPresupuesto">
+                        <div class="form-grid">
+                            <div class="form-group"><label for="montoAprox">Monto aproximado (Bs.)</label><input type="number" id="montoAprox" min="0" step="any"></div>
+                            <div class="form-group"><label for="tipoApoyo">Tipo de apoyo</label><input type="text" id="tipoApoyo"></div>
+                            <div class="form-group"><label for="frecuenciaApoyo">Frecuencia del apoyo</label><select id="frecuenciaApoyo"><option value="">Seleccionar...</option><option value="Mensual">Mensual</option><option value="Bimestral">Bimestral</option><option value="Trimestral">Trimestral</option><option value="Semestral">Semestral</option><option value="Anual">Anual</option><option value="Ocasional">Ocasional</option></select></div>
+                        </div>
+                    </div>
+                    <div class="form-grid" style="margin-top:0.8rem;">
+                        <div class="form-group"><label for="tieneEspacio">¿La red tiene un espacio fijo para reunirse? *</label><select id="tieneEspacio" required><option value="">Seleccionar...</option><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                    </div>
+                    <div class="conditional-section" id="condEspacio">
+                        <div class="form-group"><label for="tipoEspacio">¿Qué tipo de espacio es?</label><select id="tipoEspacio"><option value="">Seleccionar...</option><option value="Oficina">Oficina</option><option value="Salón comunal">Salón comunal</option><option value="Espacio prestado">Espacio prestado</option><option value="Casa particular">Casa particular</option><option value="Otro">Otro</option></select></div>
+                    </div>
+                    <div style="margin-top:0.8rem;">
+                        <label style="font-weight:600;font-size:0.85rem;color:var(--color-text-light);">¿Qué necesita la red para fortalecerse?</label>
+                        <div class="checklist-grid" id="checklistNecesidades"></div>
+                    </div>
+                    <div class="form-group full-width" style="margin-top:0.8rem;"><label for="descNecesidades">Descripción detallada de necesidades organizativas</label><textarea id="descNecesidades" rows="3"></textarea></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="section-number">4</span> Equipamiento con el que cuenta la red</div>
+                    <label style="font-weight:600;font-size:0.85rem;color:var(--color-text-light);">¿Con qué equipamiento cuenta la red actualmente?</label>
+                    <div class="checklist-grid" id="checklistEquipamiento"></div>
+                    <div class="form-group full-width" style="margin-top:0.8rem;"><label for="descEquipamiento">Descripción del estado del equipamiento</label><textarea id="descEquipamiento" rows="2"></textarea></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="section-number">5</span> Producción de Contenido y Comunicación</div>
+                    <div class="form-grid">
+                        <div class="form-group"><label for="usaRedes">¿La red usa redes sociales? *</label><select id="usaRedes" required><option value="">Seleccionar...</option><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                    </div>
+                    <div class="conditional-section" id="condRedes">
+                        <label style="font-weight:600;font-size:0.85rem;">¿Qué redes usa?</label>
+                        <div class="checklist-grid" id="checklistRedesSociales"></div>
+                        <div class="form-group full-width" style="margin-top:0.6rem;"><label for="linksRedes">Enlaces de sus redes sociales (uno por línea)</label><textarea id="linksRedes" rows="2" placeholder="Ej: https://facebook.com/..."></textarea></div>
+                    </div>
+                    <div style="margin-top:0.8rem;">
+                        <label style="font-weight:600;font-size:0.85rem;">¿Con qué equipamiento cuentan para comunicación?</label>
+                        <div class="checklist-grid" id="checklistEquipoComunicacion"></div>
+                    </div>
+                    <div class="form-group full-width" style="margin-top:0.8rem;"><label for="tipoContenido">¿Qué tipo de contenido realizan?</label><input type="text" id="tipoContenido" placeholder="Ej: Videos educativos, transmisiones en vivo, fotos..."></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span class="section-number">6</span> Inventario</div>
+                    <div class="form-group"><label for="tieneInventario">¿La red cuenta con un inventario de sus equipos y materiales y estaría dispuesta a compartirlo con CEADL? *</label><select id="tieneInventario" required><option value="">Seleccionar...</option><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                </div>
+                <div class="btn-group" style="margin-top:1rem;margin-bottom:2rem;">
+                    <button type="submit" class="btn btn-primary" id="btnSubmit">💾 Guardar Registro</button>
+                    <button type="button" class="btn btn-outline" id="btnClearForm">🔄 Limpiar Formulario</button>
+                    <button type="button" class="btn btn-secondary" id="btnCancelEdit" style="display:none;">❌ Cancelar Edición</button>
+                </div>
+            </form>
+        </section>
+        <!-- Tabla (solo admin) -->
+        <section class="section-panel" id="panel-table">
+            <h2 style="margin-bottom:1rem;color:var(--color-primary);">📋 Tabla General de Redes</h2>
+            <div class="filters-bar" id="filtersBar">
+                <span>Filtrar:</span>
+                <select id="filterMunicipio"><option value="">Todos los municipios</option></select>
+                <select id="filterEstado"><option value="">Todos los estados</option><option value="Activa">Activa</option><option value="Parcialmente activa">Parcialmente activa</option><option value="Inactiva">Inactiva</option></select>
+                <select id="filterOficina"><option value="">Oficina: Todas</option><option value="Sí">Con espacio</option><option value="No">Sin espacio</option></select>
+                <button type="button" class="btn btn-sm btn-outline" id="btnClearFilters">Limpiar</button>
+                <span id="tableCount" style="margin-left:auto;">0 registros</span>
+            </div>
+            <div class="table-wrapper"><table id="redesTable"><thead><tr><th>Red</th><th>Municipio</th><th>Estado</th><th>Activos</th><th>Total</th><th>Espacio</th><th>Presup.</th><th>Nivel</th><th>Fecha</th><th class="admin-only">Acciones</th></tr></thead><tbody id="redesTableBody"></tbody></table></div>
+            <div id="tableEmpty" class="empty-state" style="display:none;"><div class="empty-icon">📭</div><p>Sin resultados.</p></div>
+            <div class="btn-group admin-only" style="margin-top:1rem;">
+                <button class="btn btn-accent btn-sm" id="btnExportPDF">📄 Exportar PDF</button>
+            </div>
+        </section>
+        <!-- Configuración (solo admin) -->
+        <section class="section-panel" id="panel-config">
+            <h2 style="margin-bottom:1rem;color:var(--color-primary);">⚙️ Configuración</h2>
+            <div class="card">
+                <div class="card-header">🔐 Cambiar contraseña de administrador</div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Contraseña actual</label><input type="password" id="currentPassword"></div>
+                    <div class="form-group"><label>Nueva contraseña</label><input type="password" id="newPassword"></div>
+                    <div class="form-group"><label>Confirmar nueva</label><input type="password" id="confirmPassword"></div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnChangePassword" style="margin-top:0.8rem;">Actualizar contraseña</button>
+            </div>
+            <div class="card">
+                <div class="card-header">🏙️ Municipios</div>
+                <div class="form-group"><input type="text" id="newMunicipioInput" placeholder="Nuevo municipio"><button class="btn btn-primary btn-sm" id="btnAddMunicipio" style="margin-top:0.3rem;">Agregar</button></div>
+                <div id="municipiosList" style="margin-top:0.8rem;display:flex;flex-wrap:wrap;gap:0.3rem;"></div>
+            </div>
+            <div class="card">
+                <div class="card-header">💾 Respaldo</div>
+                <button class="btn btn-primary btn-sm" id="btnBackup">📤 Descargar respaldo</button>
+                <button class="btn btn-outline btn-sm" id="btnRestore" style="margin-left:0.5rem;">📥 Restaurar</button>
+                <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
+                <button class="btn btn-danger btn-sm" id="btnResetAll" style="margin-left:0.5rem;">🗑️ Eliminar todo</button>
+            </div>
+            <button class="btn btn-danger btn-sm" id="btnLogout" style="margin-top:1rem;">🚪 Cerrar sesión de administrador</button>
+        </section>
+        <!-- Login público -->
+        <section class="section-panel" id="panel-login" style="display:none;">
+            <div class="login-container card">
+                <h3>🔐 Acceso Administrador</h3>
+                <div class="form-group"><label>Contraseña</label><input type="password" id="loginPassword"></div>
+                <button class="btn btn-primary" id="btnLogin" style="margin-top:1rem;">Ingresar</button>
+            </div>
+        </section>
+    </main>
+    <div class="modal-overlay" id="modalConfirm"><div class="modal-dialog" style="max-width:420px;"><button class="modal-close" id="modalConfirmClose">×</button><h3>⚠️ Confirmar</h3><p id="modalConfirmMsg"></p><div class="modal-actions"><button class="btn btn-outline btn-sm" id="modalConfirmCancel">Cancelar</button><button class="btn btn-danger btn-sm" id="modalConfirmOk">Confirmar</button></div></div></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY_REDES = 'redes_jovenes_la_paz_data';
+            const STORAGE_KEY_MUNICIPIOS = 'redes_jovenes_la_paz_municipios';
+            const STORAGE_KEY_PASSWORD = 'redes_jovenes_admin_password';
+
+            const MUNICIPIOS_PREDEFINIDOS = ['Achacachi','Ayo Ayo','Batallas','Calamarca','Collana','Colquencha','Huarina','Jesús de Machaca','Patacamaya','Sica Sica','Santiago de Huata'];
+            const OPCIONES_NECESIDADES = ['Capacitación','Liderazgo','Incidencia política','Gestión de proyectos','Comunicación','Redes sociales','Equipamiento','Transporte','Acceso a internet','Materiales educativos','Otro'];
+            const OPCIONES_EQUIPAMIENTO = ['Impresora','Computadora','Laptop','Cámara','Parlantes','Micrófono','Proyector','Sillas','Mesas','Material de escritorio','Conexión a internet','Router WiFi','Aro de luz','Celular','Trípode','Disco duro','Extensión eléctrica','Otro'];
+            const OPCIONES_REDES_SOCIALES = ['Facebook','TikTok','Instagram','WhatsApp','YouTube','Otra'];
+            const OPCIONES_EQUIPO_COMUNICACION = ['Celular','Cámara fotográfica','Cámara de video','Micrófono','Trípode','Aro de luz','Computadora para edición','Software de edición','Acceso a internet estable','Ninguno'];
+
+            let redesData = [];
+            let municipiosData = [...MUNICIPIOS_PREDEFINIDOS];
+            let editingId = null;
+            let isAdmin = false;
+            let chartInstances = {};
+            let modalConfirmCallback = null;
+
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => document.querySelectorAll(s);
+
+            const navBar = $('#navBar');
+            const hamburgerBtn = $('#hamburgerBtn');
+            const adminBadge = $('#adminBadge');
+            const navFormLabel = $('#navFormLabel');
+
+            function loadRedes() { try { const r = localStorage.getItem(STORAGE_KEY_REDES); redesData = r ? JSON.parse(r) : []; } catch(e){ redesData = []; } }
+            function saveRedes() { localStorage.setItem(STORAGE_KEY_REDES, JSON.stringify(redesData)); }
+            function loadMunicipios() { try { const r = localStorage.getItem(STORAGE_KEY_MUNICIPIOS); municipiosData = r ? JSON.parse(r) : [...MUNICIPIOS_PREDEFINIDOS]; } catch(e){ municipiosData = [...MUNICIPIOS_PREDEFINIDOS]; } }
+            function saveMunicipios() { localStorage.setItem(STORAGE_KEY_MUNICIPIOS, JSON.stringify(municipiosData)); }
+            function getPassword() { return localStorage.getItem(STORAGE_KEY_PASSWORD) || 'admin123'; }
+            function setPassword(p) { localStorage.setItem(STORAGE_KEY_PASSWORD, p); }
+
+            function showToast(msg, type='info') {
+                const t = document.createElement('div'); t.className = `toast ${type}`; t.textContent = msg;
+                $('#toastContainer').appendChild(t); setTimeout(() => t.remove(), 3000);
+            }
+            function openModal(m) { m.classList.add('active'); document.body.style.overflow = 'hidden'; }
+            function closeModal(m) { m.classList.remove('active'); document.body.style.overflow = ''; }
+            function showConfirm(msg, cb) { $('#modalConfirmMsg').textContent = msg; modalConfirmCallback = cb; openModal($('#modalConfirm')); }
+            $('#modalConfirmClose').addEventListener('click', ()=>closeModal($('#modalConfirm')));
+            $('#modalConfirmCancel').addEventListener('click', ()=>closeModal($('#modalConfirm')));
+            $('#modalConfirmOk').addEventListener('click', ()=>{ if(modalConfirmCallback) modalConfirmCallback(); closeModal($('#modalConfirm')); modalConfirmCallback = null; });
+            $('#modalConfirm').addEventListener('click', function(e){ if(e.target === this) closeModal(this); });
+
+            function renderChecklist(containerId, options, selected=[]) {
+                const c = $(containerId); if(!c) return;
+                c.innerHTML = options.map(opt => `<label class="checklist-item ${selected.includes(opt)?'checked':''}"><input type="checkbox" value="${opt}" ${selected.includes(opt)?'checked':''}>${opt}</label>`).join('');
+                c.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', function(){ this.closest('.checklist-item').classList.toggle('checked', this.checked); }));
+            }
+            function getChecklistValues(id) { return Array.from($(id)?.querySelectorAll('input:checked')||[]).map(c=>c.value); }
+            function setChecklistValues(id, vals) { $(id)?.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = vals.includes(cb.value); cb.closest('.checklist-item').classList.toggle('checked', cb.checked); }); }
+
+            function refreshMunicipioSelects() {
+                ['#municipio','#filterMunicipio'].forEach(sid => {
+                    const sel = $(sid); if(!sel) return; const cv = sel.value;
+                    sel.innerHTML = sid==='#filterMunicipio' ? '<option value="">Todos</option>' : '<option value="">Seleccionar...</option>';
+                    municipiosData.forEach(m => sel.innerHTML += `<option value="${m}">${m}</option>`);
+                    if(cv && municipiosData.includes(cv)) sel.value = cv;
+                });
+            }
+            function refreshMunicipiosList() {
+                const c = $('#municipiosList'); if(!c) return;
+                c.innerHTML = municipiosData.map(m => `<span class="tag">${m} <button style="background:none;border:none;cursor:pointer;color:#c0392b;" data-mun="${m}">×</button></span>`).join('');
+                c.querySelectorAll('button[data-mun]').forEach(b => b.addEventListener('click', function(){
+                    const mun = this.dataset.mun;
+                    if(MUNICIPIOS_PREDEFINIDOS.includes(mun)) { showToast('No se puede eliminar municipio predefinido.','info'); return; }
+                    showConfirm(`¿Eliminar "${mun}"?`, ()=>{ municipiosData = municipiosData.filter(m=>m!==mun); saveMunicipios(); refreshMunicipioSelects(); refreshMunicipiosList(); showToast('Municipio eliminado.','success'); });
+                }));
+            }
+
+            function updateCondicional(idCond, selectId, val) { const cond = $(idCond); if(cond) cond.classList.toggle('visible', $(selectId)?.value === val); }
+            $('#recibePresupuesto')?.addEventListener('change', ()=>updateCondicional('condPresupuesto','recibePresupuesto','Sí'));
+            $('#tieneEspacio')?.addEventListener('change', ()=>updateCondicional('condEspacio','tieneEspacio','Sí'));
+            $('#usaRedes')?.addEventListener('change', ()=>updateCondicional('condRedes','usaRedes','Sí'));
+
+            function getFormData() {
+                return {
+                    id: editingId || 'red_'+Date.now()+'_'+Math.random().toString(36).substr(2,9),
+                    nombreRed: $('#nombreRed')?.value?.trim()||'',
+                    municipio: $('#municipio')?.value||'',
+                    fechaRegistro: $('#fechaRegistro')?.value||'',
+                    comunidades: $('#comunidades')?.value?.trim()||'',
+                    totalMiembros: parseInt($('#totalMiembros')?.value)||0,
+                    miembrosActivos: parseInt($('#miembrosActivos')?.value)||0,
+                    anioCreacion: parseInt($('#anioCreacion')?.value)||0,
+                    estadoFuncionamiento: $('#estadoFuncionamiento')?.value||'',
+                    nivelOrganizacion: $('#nivelOrganizacion')?.value||'',
+                    directiva: [{
+                        nombre: $('#coordNombre')?.value?.trim()||'',
+                        cargo: 'Coordinador/a',
+                        genero: $('#coordGenero')?.value||'',
+                        edad: parseInt($('#coordEdad')?.value)||0,
+                        contacto: $('#coordContacto')?.value?.trim()||'',
+                        comunidad: $('#coordComunidad')?.value?.trim()||'',
+                        rol: $('#coordRol')?.value?.trim()||''
+                    }],
+                    recibePresupuesto: $('#recibePresupuesto')?.value||'',
+                    montoAprox: $('#montoAprox')?.value ? parseFloat($('#montoAprox').value) : null,
+                    tipoApoyo: $('#tipoApoyo')?.value?.trim()||'',
+                    frecuenciaApoyo: $('#frecuenciaApoyo')?.value||'',
+                    tieneEspacio: $('#tieneEspacio')?.value||'',
+                    tipoEspacio: $('#tipoEspacio')?.value||'',
+                    necesidades: getChecklistValues('#checklistNecesidades'),
+                    descNecesidades: $('#descNecesidades')?.value?.trim()||'',
+                    equipamiento: getChecklistValues('#checklistEquipamiento'),
+                    descEquipamiento: $('#descEquipamiento')?.value?.trim()||'',
+                    usaRedes: $('#usaRedes')?.value||'',
+                    redesSociales: getChecklistValues('#checklistRedesSociales'),
+                    linksRedes: $('#linksRedes')?.value?.trim()||'',
+                    equipoComunicacion: getChecklistValues('#checklistEquipoComunicacion'),
+                    tipoContenido: $('#tipoContenido')?.value?.trim()||'',
+                    tieneInventario: $('#tieneInventario')?.value||'',
+                    createdAt: editingId ? (redesData.find(r=>r.id===editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+            }
+            function setFormData(d) {
+                $('#nombreRed').value = d.nombreRed||''; $('#municipio').value = d.municipio||''; $('#fechaRegistro').value = d.fechaRegistro||'';
+                $('#comunidades').value = d.comunidades||''; $('#totalMiembros').value = d.totalMiembros||''; $('#miembrosActivos').value = d.miembrosActivos||'';
+                $('#anioCreacion').value = d.anioCreacion||''; $('#estadoFuncionamiento').value = d.estadoFuncionamiento||''; $('#nivelOrganizacion').value = d.nivelOrganizacion||'';
+                const coord = (d.directiva&&d.directiva[0]) ? d.directiva[0] : {};
+                $('#coordNombre').value = coord.nombre||''; $('#coordGenero').value = coord.genero||''; $('#coordEdad').value = coord.edad||'';
+                $('#coordContacto').value = coord.contacto||''; $('#coordComunidad').value = coord.comunidad||''; $('#coordRol').value = coord.rol||'';
+                $('#recibePresupuesto').value = d.recibePresupuesto||''; $('#montoAprox').value = d.montoAprox||''; $('#tipoApoyo').value = d.tipoApoyo||'';
+                $('#frecuenciaApoyo').value = d.frecuenciaApoyo||''; $('#tieneEspacio').value = d.tieneEspacio||''; $('#tipoEspacio').value = d.tipoEspacio||'';
+                setChecklistValues('#checklistNecesidades', d.necesidades||[]); $('#descNecesidades').value = d.descNecesidades||'';
+                setChecklistValues('#checklistEquipamiento', d.equipamiento||[]); $('#descEquipamiento').value = d.descEquipamiento||'';
+                $('#usaRedes').value = d.usaRedes||''; setChecklistValues('#checklistRedesSociales', d.redesSociales||[]); $('#linksRedes').value = d.linksRedes||'';
+                setChecklistValues('#checklistEquipoComunicacion', d.equipoComunicacion||[]); $('#tipoContenido').value = d.tipoContenido||'';
+                $('#tieneInventario').value = d.tieneInventario||'';
+                updateCondicional('condPresupuesto','recibePresupuesto','Sí'); updateCondicional('condEspacio','tieneEspacio','Sí'); updateCondicional('condRedes','usaRedes','Sí');
+            }
+            function resetForm() {
+                $('#mainForm').reset();
+                ['coordNombre','coordGenero','coordEdad','coordContacto','coordComunidad','coordRol'].forEach(id=>{ const el=$('#'+id); if(el) el.value=''; });
+                setChecklistValues('#checklistNecesidades',[]); setChecklistValues('#checklistEquipamiento',[]); setChecklistValues('#checklistRedesSociales',[]); setChecklistValues('#checklistEquipoComunicacion',[]);
+                editingId = null; $('#formEditId').value = ''; $('#btnCancelEdit').style.display = 'none';
+                $('#formTitle').textContent = isAdmin ? '📝 Nueva Red / Editar' : '📝 REGISTRO DE DATOS DE LAS REDES DE JÓVENES';
+                $('#btnSubmit').textContent = '💾 Guardar Registro';
+                if(!$('#fechaRegistro').value) $('#fechaRegistro').value = new Date().toISOString().split('T')[0];
+                updateCondicional('condPresupuesto','recibePresupuesto','Sí'); updateCondicional('condEspacio','tieneEspacio','Sí'); updateCondicional('condRedes','usaRedes','Sí');
+            }
+            function validateForm() {
+                const d = getFormData(); const e = [];
+                if(!d.nombreRed) e.push('Nombre de la Red es obligatorio.');
+                if(!d.municipio) e.push('Municipio es obligatorio.');
+                if(!d.fechaRegistro) e.push('Fecha es obligatoria.');
+                if(!d.comunidades) e.push('Comunidades es obligatorio.');
+                if(!d.totalMiembros || d.totalMiembros<1) e.push('Total miembros debe ser al menos 1.');
+                if(d.miembrosActivos<0) e.push('Miembros activos no puede ser negativo.');
+                if(!d.anioCreacion) e.push('Año de creación es obligatorio.');
+                if(!d.estadoFuncionamiento) e.push('Estado es obligatorio.');
+                if(!d.nivelOrganizacion) e.push('Nivel de organización es obligatorio.');
+                if(!d.directiva[0].nombre) e.push('Nombre del Coordinador/a es obligatorio.');
+                if(!d.directiva[0].genero) e.push('Género del Coordinador/a es obligatorio.');
+                if(!d.directiva[0].edad || d.directiva[0].edad<10) e.push('Edad del Coordinador/a debe ser al menos 10.');
+                if(!d.recibePresupuesto) e.push('Indique si recibe presupuesto.');
+                if(!d.tieneEspacio) e.push('Indique si tiene espacio.');
+                if(!d.usaRedes) e.push('Indique si usa redes sociales.');
+                if(!d.tieneInventario) e.push('Responda la pregunta de inventario.');
+                return e;
+            }
+            function saveRed(d) {
+                if(editingId) { const i = redesData.findIndex(r=>r.id===editingId); if(i>=0) redesData[i] = {...d, id:editingId, createdAt: redesData[i].createdAt, updatedAt: new Date().toISOString()}; }
+                else redesData.push(d);
+                saveRedes(); resetForm(); updateDashboard(); updateTable(); showToast('Registro guardado.','success');
+            }
+            function editRed(id) { const r = redesData.find(r=>r.id===id); if(!r||!isAdmin) return; editingId = id; $('#formEditId').value = id; $('#formTitle').textContent = '✏️ Editar Red'; $('#btnSubmit').textContent = '💾 Actualizar'; $('#btnCancelEdit').style.display = 'inline-flex'; setFormData(r); switchPanel('panel-form'); }
+            function deleteRed(id) { if(!isAdmin) return; showConfirm('¿Eliminar registro?', ()=>{ redesData = redesData.filter(r=>r.id!==id); saveRedes(); updateDashboard(); updateTable(); showToast('Eliminado.','info'); }); }
+            function duplicateRed(id) { if(!isAdmin) return; const r = redesData.find(r=>r.id===id); if(!r) return; const n = {...r, id: 'red_'+Date.now(), nombreRed: r.nombreRed+' (copia)', createdAt: new Date().toISOString()}; redesData.push(n); saveRedes(); updateDashboard(); updateTable(); showToast('Duplicado.','success'); }
+
+            $('#mainForm').addEventListener('submit', function(e){ e.preventDefault(); const errs = validateForm(); if(errs.length>0){ showToast('⚠️ '+errs.join(' • '),'error'); return; } saveRed(getFormData()); });
+            $('#btnClearForm').addEventListener('click', ()=>resetForm());
+            $('#btnCancelEdit').addEventListener('click', ()=>{ showConfirm('¿Cancelar edición?', ()=>{ resetForm(); switchPanel('panel-table'); }); });
+
+            function updateTable() {
+                const fm = $('#filterMunicipio')?.value||'', fe = $('#filterEstado')?.value||'', fo = $('#filterOficina')?.value||'';
+                const filtered = redesData.filter(r => (!fm||r.municipio===fm) && (!fe||r.estadoFuncionamiento===fe) && (!fo||r.tieneEspacio===fo));
+                $('#redesTableBody').innerHTML = '';
+                if(filtered.length===0) { $('#tableEmpty').style.display='block'; $('#redesTable').style.display='none'; }
+                else { $('#tableEmpty').style.display='none'; $('#redesTable').style.display='';
+                    filtered.forEach(r => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td><strong>${r.nombreRed}</strong></td><td>${r.municipio}</td><td><span class="badge-status badge-${r.estadoFuncionamiento==='Activa'?'activa':r.estadoFuncionamiento==='Parcialmente activa'?'parcial':'inactiva'}">${r.estadoFuncionamiento}</span></td><td>${r.miembrosActivos}</td><td>${r.totalMiembros}</td><td>${r.tieneEspacio==='Sí'?'✅':'❌'}</td><td>${r.recibePresupuesto==='Sí'?'✅':'❌'}</td><td>${r.nivelOrganizacion}</td><td>${r.fechaRegistro}</td>`;
+                        if(isAdmin) {
+                            tr.innerHTML += `<td><div class="btn-group" style="gap:0.2rem;"><button class="btn btn-xs btn-outline btn-edit" data-id="${r.id}">✏️</button><button class="btn btn-xs btn-accent btn-dup" data-id="${r.id}">📋</button><button class="btn btn-xs btn-danger btn-del" data-id="${r.id}">🗑️</button></div></td>`;
+                        }
+                        $('#redesTableBody').appendChild(tr);
+                    });
+                    if(isAdmin) {
+                        $('#redesTableBody').querySelectorAll('.btn-edit').forEach(b=>b.addEventListener('click', ()=>editRed(b.dataset.id)));
+                        $('#redesTableBody').querySelectorAll('.btn-dup').forEach(b=>b.addEventListener('click', ()=>duplicateRed(b.dataset.id)));
+                        $('#redesTableBody').querySelectorAll('.btn-del').forEach(b=>b.addEventListener('click', ()=>deleteRed(b.dataset.id)));
+                    }
+                }
+                $('#tableCount').textContent = `${filtered.length} de ${redesData.length} registros`;
+            }
+            ['#filterMunicipio','#filterEstado','#filterOficina'].forEach(s=>$(s)?.addEventListener('change', updateTable));
+            $('#btnClearFilters')?.addEventListener('click', ()=>{ $('#filterMunicipio').value=''; $('#filterEstado').value=''; $('#filterOficina').value=''; updateTable(); });
+
+            function exportPDF() {
+                if(!isAdmin) return;
+                const filtered = redesData;
+                if(filtered.length===0) { showToast('Sin datos.','info'); return; }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('landscape');
+                doc.setFontSize(14); doc.text('Redes de Jóvenes - La Paz', 14, 15);
+                doc.autoTable({ head:[['Red','Municipio','Estado','Activos','Total','Espacio','Presup.','Nivel']], body: filtered.map(r=>[r.nombreRed,r.municipio,r.estadoFuncionamiento,String(r.miembrosActivos),String(r.totalMiembros),r.tieneEspacio,r.recibePresupuesto,r.nivelOrganizacion]), startY:22, styles:{fontSize:7}, headStyles:{fillColor:[26,60,94]} });
+                doc.save('redes_jovenes.pdf'); showToast('PDF exportado.','success');
+            }
+            $('#btnExportPDF')?.addEventListener('click', exportPDF);
+
+            function updateDashboard() {
+                if(!isAdmin || redesData.length===0) { $('#statsGrid').innerHTML=''; $('#chartsGrid').innerHTML=''; $('#dashboardEmpty').style.display=redesData.length===0?'block':'none'; destroyAllCharts(); return; }
+                $('#dashboardEmpty').style.display='none';
+                const total = redesData.length, activas = redesData.filter(r=>r.estadoFuncionamiento==='Activa').length;
+                const conOficina = redesData.filter(r=>r.tieneEspacio==='Sí').length, conPresupuesto = redesData.filter(r=>r.recibePresupuesto==='Sí').length;
+                const promActivos = (redesData.reduce((s,r)=>s+(r.miembrosActivos||0),0)/(total||1)).toFixed(1);
+                $('#statsGrid').innerHTML = `<div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total Redes</div></div><div class="stat-card"><div class="stat-value">${activas}</div><div class="stat-label">Activas</div></div><div class="stat-card"><div class="stat-value">${conOficina}</div><div class="stat-label">Con Espacio</div></div><div class="stat-card"><div class="stat-value">${conPresupuesto}</div><div class="stat-label">Con Presupuesto</div></div><div class="stat-card"><div class="stat-value">${promActivos}</div><div class="stat-label">Prom. Activos</div></div>`;
+                destroyAllCharts();
+                $('#chartsGrid').innerHTML = `<div class="chart-container"><h4>Por Municipio</h4><canvas id="chartMun"></canvas></div><div class="chart-container"><h4>Estado</h4><canvas id="chartEst"></canvas></div><div class="chart-container"><h4>Género Coord.</h4><canvas id="chartGen"></canvas></div><div class="chart-container"><h4>Necesidades Frecuentes</h4><canvas id="chartNec"></canvas></div>`;
+                const mun = {}; redesData.forEach(r=>{ mun[r.municipio] = (mun[r.municipio]||0)+1; });
+                const munLabels = Object.keys(mun).sort(), munValues = munLabels.map(m=>mun[m]);
+                const est = {Activa:0,'Parcialmente activa':0,Inactiva:0}; redesData.forEach(r=>{ if(est[r.estadoFuncionamiento]!==undefined) est[r.estadoFuncionamiento]++; });
+                let gen = {Mujer:0,Hombre:0,Otro:0}; redesData.forEach(r=>{ const g = (r.directiva&&r.directiva[0])? r.directiva[0].genero : ''; if(gen[g]!==undefined) gen[g]++; });
+                const nec = {}; redesData.forEach(r=>{(r.necesidades||[]).forEach(n=>{ nec[n]=(nec[n]||0)+1; }); });
+                const necSorted = Object.entries(nec).sort((a,b)=>b[1]-a[1]).slice(0,8);
+                function createChart(id, type, labels, data, bg) {
+                    const ctx = document.getElementById(id); if(!ctx) return null;
+                    return new Chart(ctx, {type, data:{labels, datasets:[{data, backgroundColor:bg||['#1a3c5e','#1e5a8a','#0d7c6b','#e8943a','#f5b971']}]}, options:{responsive:true, plugins:{legend:{display:type==='pie'||type==='doughnut'}}}});
+                }
+                chartInstances['mun'] = createChart('chartMun','bar',munLabels,munValues,['#1a3c5e']);
+                chartInstances['est'] = createChart('chartEst','doughnut',['Activa','Parcial','Inactiva'],[est.Activa,est['Parcialmente activa'],est.Inactiva],['#2ecc71','#f39c12','#e74c3c']);
+                chartInstances['gen'] = createChart('chartGen','pie',['Mujer','Hombre','Otro'],[gen.Mujer,gen.Hombre,gen.Otro],['#e8943a','#1a3c5e','#9b59b6']);
+                if(necSorted.length) chartInstances['nec'] = createChart('chartNec','bar',necSorted.map(x=>x[0]),necSorted.map(x=>x[1]),['#0d7c6b']);
+            }
+            function destroyAllCharts() { Object.values(chartInstances).forEach(c=>c?.destroy()); chartInstances = {}; }
+
+            function switchPanel(pid) {
+                $$('.section-panel').forEach(p=>p.classList.remove('active'));
+                const panel = document.getElementById(pid); if(panel) panel.classList.add('active');
+                $$('#navBar button').forEach(b=>b.classList.remove('active'));
+                const btn = document.querySelector(`#navBar button[data-panel="${pid}"]`); if(btn) btn.classList.add('active');
+                navBar.classList.remove('open');
+                if(pid==='panel-dashboard') updateDashboard();
+                if(pid==='panel-table') updateTable();
+                if(pid==='panel-config') refreshMunicipiosList();
+                window.scrollTo({top:0, behavior:'smooth'});
+                updateUIBasedOnAuth();
+            }
+            function updateUIBasedOnAuth() {
+                const adminElements = $$('.admin-only');
+                adminElements.forEach(el => el.style.display = isAdmin ? '' : 'none');
+                if(isAdmin) {
+                    adminBadge.style.display = 'inline';
+                    navFormLabel.textContent = 'Nueva Red / Editar';
+                    $('#formTitle').textContent = editingId ? '✏️ Editar Red' : '📝 Nueva Red / Editar';
+                    // Mostrar panel activo actual
+                    const activePanel = document.querySelector('.section-panel.active');
+                    if(activePanel && (activePanel.id==='panel-dashboard'||activePanel.id==='panel-table'||activePanel.id==='panel-config')) {
+                        // ok
+                    } else if(!activePanel || activePanel.id==='panel-login') {
+                        switchPanel('panel-dashboard');
+                    }
+                } else {
+                    adminBadge.style.display = 'none';
+                    navFormLabel.textContent = 'REGISTRO DE DATOS DE LAS REDES DE JÓVENES';
+                    $('#formTitle').textContent = '📝 REGISTRO DE DATOS DE LAS REDES DE JÓVENES';
+                    // Si está en un panel de admin, redirigir al formulario
+                    const activePanel = document.querySelector('.section-panel.active');
+                    if(activePanel && (activePanel.id==='panel-dashboard'||activePanel.id==='panel-table'||activePanel.id==='panel-config')) {
+                        switchPanel('panel-form');
+                    }
+                }
+                // Ajustar columnas de tabla
+                updateTable();
+                // Ajustar navegación: solo mostrar botones permitidos
+                $$('#navBar button').forEach(b => {
+                    if(b.classList.contains('admin-only')) {
+                        b.style.display = isAdmin ? '' : 'none';
+                    }
+                });
+            }
+
+            $$('#navBar button').forEach(b => b.addEventListener('click', ()=>{
+                if(b.classList.contains('admin-only') && !isAdmin) { showToast('Acceso restringido. Inicia sesión como administrador.','error'); return; }
+                switchPanel(b.dataset.panel);
+            }));
+            hamburgerBtn.addEventListener('click', ()=>navBar.classList.toggle('open'));
+
+            // Login / Logout
+            $('#btnLogin')?.addEventListener('click', ()=>{
+                const pass = $('#loginPassword').value;
+                if(pass === getPassword()) { isAdmin = true; $('#loginPassword').value = ''; updateUIBasedOnAuth(); switchPanel('panel-dashboard'); showToast('Bienvenido administrador.','success'); }
+                else showToast('Contraseña incorrecta.','error');
+            });
+            $('#btnLogout')?.addEventListener('click', ()=>{ isAdmin = false; updateUIBasedOnAuth(); switchPanel('panel-form'); showToast('Sesión cerrada.','info'); });
+            // Cambiar contraseña
+            $('#btnChangePassword')?.addEventListener('click', ()=>{
+                const curr = $('#currentPassword').value, n = $('#newPassword').value, c = $('#confirmPassword').value;
+                if(curr !== getPassword()) { showToast('Contraseña actual incorrecta.','error'); return; }
+                if(n.length < 4) { showToast('Nueva contraseña muy corta (mínimo 4 caracteres).','error'); return; }
+                if(n !== c) { showToast('Las contraseñas no coinciden.','error'); return; }
+                setPassword(n); showToast('Contraseña actualizada.','success'); $('#currentPassword').value=''; $('#newPassword').value=''; $('#confirmPassword').value='';
+            });
+
+            // Municipios
+            $('#btnAddMunicipio')?.addEventListener('click', ()=>{
+                const n = $('#newMunicipioInput').value.trim();
+                if(!n) return;
+                if(municipiosData.includes(n)) { showToast('Ya existe.','info'); return; }
+                municipiosData.push(n); municipiosData.sort((a,b)=>a.localeCompare(b,'es')); saveMunicipios(); refreshMunicipioSelects(); refreshMunicipiosList(); $('#newMunicipioInput').value=''; showToast('Agregado.','success');
+            });
+            // Respaldo
+            $('#btnBackup')?.addEventListener('click', ()=>{
+                const backup = {redes: redesData, municipios: municipiosData, fecha: new Date().toISOString()};
+                const blob = new Blob([JSON.stringify(backup)],{type:'application/json'});
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'respaldo_redes.json'; a.click(); showToast('Respaldo descargado.','success');
+            });
+            $('#btnRestore')?.addEventListener('click', ()=>$('#restoreFileInput').click());
+            $('#restoreFileInput')?.addEventListener('change', function(){
+                const file = this.files[0]; if(!file) return;
+                showConfirm('Restaurar sobrescribirá todos los datos actuales.', ()=>{
+                    const reader = new FileReader();
+                    reader.onload = function(e){
+                        try {
+                            const b = JSON.parse(e.target.result);
+                            if(b.redes) { redesData = b.redes; saveRedes(); }
+                            if(b.municipios) { municipiosData = b.municipios; saveMunicipios(); }
+                            refreshMunicipioSelects(); refreshMunicipiosList(); updateDashboard(); updateTable(); resetForm(); showToast('Restauración exitosa.','success');
+                        } catch(ex) { showToast('Archivo inválido.','error'); }
+                    };
+                    reader.readAsText(file);
+                });
+                this.value = '';
+            });
+            $('#btnResetAll')?.addEventListener('click', ()=> showConfirm('¿Eliminar TODOS los registros?', ()=>{ redesData=[]; saveRedes(); updateDashboard(); updateTable(); showToast('Datos eliminados.','info'); }));
+
+            function init() {
+                loadRedes(); loadMunicipios();
+                refreshMunicipioSelects(); refreshMunicipiosList();
+                renderChecklist('#checklistNecesidades', OPCIONES_NECESIDADES, []);
+                renderChecklist('#checklistEquipamiento', OPCIONES_EQUIPAMIENTO, []);
+                renderChecklist('#checklistRedesSociales', OPCIONES_REDES_SOCIALES, []);
+                renderChecklist('#checklistEquipoComunicacion', OPCIONES_EQUIPO_COMUNICACION, []);
+                if(!$('#fechaRegistro').value) $('#fechaRegistro').value = new Date().toISOString().split('T')[0];
+                isAdmin = false; // Siempre inicia sin sesión
+                updateUIBasedOnAuth();
+                switchPanel('panel-form');
+            }
+            init();
+            console.log('✅ Sistema listo. Modo público activo.');
+        })();
+    </script>
+</body>
+</html>
